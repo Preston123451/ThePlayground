@@ -1,0 +1,16 @@
+{
+  "required": true,
+  "package": "com.playgroundmod.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [],
+  "client": [
+    "client.CameraMixin",
+    "client.KeyboardInputMixin",
+    "client.InGameHudMixin",
+    "client.GameRendererMixin",
+    "client.ClientWorldPropertiesMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

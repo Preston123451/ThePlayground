@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "playground",
+  "version": "${version}",
+  "name": "The Playground",
+  "description": "A deadly children's-games survival story. You're in debt; a stranger offers you a game. Play twelve games across three seasons against NPCs who play to win: Red Light Green Light, Honeycomb, Tug of War, Marbles, Glass Stepping Stones and more. Vote to stop, keep playing, or pick up a rifle and rebel.",
+  "authors": ["Preston123451"],
+  "license": "All-Rights-Reserved",
+  "icon": "assets/playground/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["com.playgroundmod.Playground"],
+    "client": ["com.playgroundmod.client.PlaygroundClient"]
+  },
+  "mixins": ["playground.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.1",
+    "java": ">=21",
+    "fabric-api": "*"
+  },
+  "contact": {
+    "sources": "https://github.com/Preston123451/ThePlayground",
+    "issues": "https://github.com/Preston123451/ThePlayground/issues"
+  }
+}
