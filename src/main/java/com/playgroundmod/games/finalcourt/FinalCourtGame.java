@@ -278,11 +278,17 @@ public class FinalCourtGame extends Game {
         return best;
     }
 
+    /**
+     * Rain, kept light: falling-water particles live a long time, so a few per tick around each player
+     * (not the whole court) stays well under the client's particle cap.
+     */
     private void rain() {
-        Vec3d c = at(12, 16, 26);
-        s.world.spawnParticles(ParticleTypes.FALLING_WATER, c.x, c.y, c.z, 70, 16, 3, 30, 0);
-        s.world.spawnParticles(ParticleTypes.SPLASH, c.x, origin.getY() + 1.1, c.z, 20, 12, 0, 26, 0);
-        if (s.world.getTime() % 40 == 0) for (ServerPlayerEntity p : s.players()) p.playSoundToPlayer(SoundEvents.WEATHER_RAIN, SoundCategory.WEATHER, 0.5f, 0.9f);
+        long time = s.world.getTime();
+        for (ServerPlayerEntity p : s.players()) {
+            if (time % 2 == 0) s.world.spawnParticles(p, ParticleTypes.FALLING_WATER, false, p.getX(), p.getY() + 9, p.getZ(), 10, 9, 2, 9, 0);
+            if (time % 4 == 0) s.world.spawnParticles(p, ParticleTypes.SPLASH, false, p.getX(), origin.getY() + 1.1, p.getZ(), 4, 8, 0, 8, 0);
+            if (time % 40 == 0) p.playSoundToPlayer(SoundEvents.WEATHER_RAIN, SoundCategory.WEATHER, 0.5f, 0.9f);
+        }
     }
 
     @Override
