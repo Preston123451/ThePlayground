@@ -5,6 +5,7 @@
   "mixins": [],
   "client": [
     "client.CameraMixin",
+    "client.MinecraftClientMixin",
     "client.KeyboardInputMixin",
     "client.InGameHudMixin",
     "client.GameRendererMixin",
