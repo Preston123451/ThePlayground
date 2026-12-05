@@ -62,6 +62,8 @@ public final class Session {
     @Nullable Step step;
     private boolean failed;
     private NbtCompound snapshot;
+    /** Set by retry(): intro cutscenes are skipped until gameplay starts. */
+    private boolean retrying;
 
     public final List<ContestantEntity> npcs = new ArrayList<>();
     public final List<GuardEntity> guards = new ArrayList<>();
@@ -412,12 +414,14 @@ public final class Session {
         }
         if (cut != null) {
             Cutscene c = cut;
+            if (retrying) { skipCutsceneForTest(); if (step != null && step.isFinished()) advance(); return; }
             if (cutT == 0) fireCutEvents(c);
             cutT++;
             fireCutEvents(c);
             step.cutsceneTick();
             if (cut == c && cutT >= c.length()) endCutscene();
         } else {
+            retrying = false;
             step.advanceTick();
             step.tick();
         }
@@ -490,6 +494,7 @@ public final class Session {
     /** Restart the current step from its beginning with the roster as it was. */
     public void retry() {
         if (snapshot != null) loadProgress(snapshot);
+        retrying = true;
         enterStep(index);
     }
 

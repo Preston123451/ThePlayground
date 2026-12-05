@@ -39,6 +39,8 @@ public class GuardEntity extends PathAwareEntity {
     @Nullable public LivingEntity huntTarget;
     public float accuracy = 0.85f;
     private int shotCooldown;
+    /** Ticks the current target has been in sight; guards must aim before the first shot. */
+    private int sightTicks;
 
     public GuardEntity(EntityType<? extends PathAwareEntity> type, World world) {
         super(type, world);
@@ -116,10 +118,12 @@ public class GuardEntity extends PathAwareEntity {
             if (d > 14 * 14 || !sees) getNavigation().startMovingTo(t, 1.15);
             else if (d < 6 * 6) getNavigation().stop();
             dataTracker.set(AIMING, sees && d < 30 * 30);
-            if (sees && shotCooldown == 0 && d < 30 * 30) {
+            sightTicks = sees ? sightTicks + 1 : 0;
+            if (sees && sightTicks > 18 && shotCooldown == 0 && d < 30 * 30) {
                 faceTowards(t.getEyePos());
                 Guns.fireAt((ServerWorld) getWorld(), this, t, Guns.RIFLE, random.nextFloat() < accuracy);
-                shotCooldown = 6 + random.nextInt(10);
+                // Short bursts with pauses: a window to pop out of cover and shoot back.
+                shotCooldown = random.nextInt(4) == 0 ? 30 + random.nextInt(20) : 12 + random.nextInt(14);
             }
         } else if (post != null && pendingTarget == null && squaredDistanceTo(post) > 1.0) {
             getNavigation().startMovingTo(post.x, post.y, post.z, 1.0);

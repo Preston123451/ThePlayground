@@ -55,6 +55,9 @@ public class RedLightGame extends Game {
     private boolean over;
     private int overT;
     private int firstRedKills = -1;
+    private int redCount;
+    /** Players Miss Pip has already let off once. */
+    private final Set<UUID> warned = new HashSet<>();
 
     public RedLightGame(boolean rematch) {
         this.rematch = rematch;
@@ -123,7 +126,7 @@ public class RedLightGame extends Game {
     }
 
     private void play() {
-        startTimer(rematch ? 90 : 105);
+        startTimer(rematch ? 140 : 160);
         light = Light.WAIT;
         lightT = 0;
         lightLen = 30;
@@ -194,6 +197,7 @@ public class RedLightGame extends Game {
             case WAIT -> { if (lightT >= lightLen) startGreen(); }
             case GREEN -> {
                 tickNpcsGreen();
+                if (!fakeOut && lightLen - lightT == 14) { s.hud().putString("light", "yellow"); s.markHud(); }
                 if (lightT >= lightLen) startTurning();
             }
             case TURNING -> {
@@ -216,10 +220,10 @@ public class RedLightGame extends Game {
     private void startGreen() {
         light = Light.GREEN;
         lightT = 0;
-        songPitch = rematch ? 0.85f + s.rng.nextFloat() * 1.55f : 0.8f + s.rng.nextFloat() * 1.1f;
+        songPitch = rematch ? 0.8f + s.rng.nextFloat() * 1.0f : 0.75f + s.rng.nextFloat() * 0.75f;
         lightLen = (int) (90 / songPitch);
-        fakeOut = rematch && s.rng.nextFloat() < 0.3f;
-        if (fakeOut) lightLen = (int) (lightLen * (0.35 + s.rng.nextFloat() * 0.3));
+        fakeOut = rematch && s.rng.nextFloat() < 0.15f;
+        if (fakeOut) lightLen = (int) (lightLen * (0.5 + s.rng.nextFloat() * 0.25));
         doll.setWatching(false);
         s.sound(ModSounds.PIP_SONG, 1.6f, songPitch);
         s.hud().putString("light", "green");
@@ -231,7 +235,8 @@ public class RedLightGame extends Game {
     private void startTurning() {
         light = Light.TURNING;
         lightT = 0;
-        grace = rematch ? 5 : 7;
+        redCount++;
+        grace = rematch ? 9 : 12;
         doll.setWatching(true);
         for (ServerPlayerEntity p : s.players())
             p.networkHandler.sendPacket(new StopSoundS2CPacket(Playground.id("pip_song"), SoundCategory.MASTER));
@@ -249,7 +254,7 @@ public class RedLightGame extends Game {
             if (fakeOut) d += 2; // the song cut out mid-phrase: everyone is a beat late
             stopDelay.put(c, Math.max(0, d));
             // The nasty ones shove a neighbour as she turns.
-            if (c.data != null && c.data.aggression > 0.72f && s.rng.nextFloat() < 0.35f) shoveNeighbour(c);
+            if (redCount >= 3 && c.data != null && c.data.aggression > 0.8f && s.rng.nextFloat() < 0.12f) shoveNeighbour(c);
         }
     }
 
@@ -258,7 +263,7 @@ public class RedLightGame extends Game {
         for (ServerPlayerEntity p : s.activePlayers())
             if (!safePlayers.contains(p.getUuid()) && p.squaredDistanceTo(c) < 2.6 * 2.6) target = p;
         if (target != null) {
-            c.shove(target, 0.55);
+            c.shove(target, 0.3);
             s.say(c.data.display(), Cast.RIVAL, "Oops.", 30);
             return;
         }
@@ -273,7 +278,7 @@ public class RedLightGame extends Game {
     private void startRed() {
         light = Light.RED;
         lightT = 0;
-        lightLen = 50 + s.rng.nextInt(rematch ? 70 : 60);
+        lightLen = 40 + s.rng.nextInt(rematch ? 50 : 40);
         for (ServerPlayerEntity p : s.activePlayers()) frozenAt.put(p.getUuid(), p.getPos());
         // Anyone who hadn't stopped by now is caught.
         int kills = 0;
@@ -341,8 +346,19 @@ public class RedLightGame extends Game {
             if (f == null) continue;
             Vec3d now = p.getPos();
             double dx = now.x - f.x, dz = now.z - f.z, dy = now.y - f.y;
-            if (dx * dx + dz * dz > 0.12 * 0.12 || dy > 0.25) {
+            if (dx * dx + dz * dz > 0.3 * 0.3 || dy > 0.4) {
                 frozenAt.remove(p.getUuid());
+                if (warned.add(p.getUuid())) {
+                    // First slip is forgiven: a warning shot into the dirt.
+                    s.say("Miss Pip", Cast.PIP, "I saw that! ...I'll let it go. Just this once.", 60);
+                    s.title("WARNING", "Next time you move on red, you're out.", 50);
+                    s.sound(ModSounds.STING, 0.8f, 1.2f);
+                    GuardEntity g = s.nearestGuard(p);
+                    if (g != null) com.playgroundmod.item.Guns.fire(s.world, g, g.getEyePos(),
+                            p.getPos().add(1.5, 0, 1.5).subtract(g.getEyePos()).normalize(), com.playgroundmod.item.Guns.RIFLE, null);
+                    frozenAt.put(p.getUuid(), now);
+                    continue;
+                }
                 GuardEntity g = s.nearestGuard(p);
                 s.say("Miss Pip", Cast.PIP, "I seeeee you!", 30);
                 if (g != null) g.execute(p, 4);

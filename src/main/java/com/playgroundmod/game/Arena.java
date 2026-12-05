@@ -20,7 +20,9 @@ public final class Arena {
     }
 
     public void set(int x, int y, int z, BlockState s) {
-        world.setBlockState(m.set(origin.getX() + x, origin.getY() + y, origin.getZ() + z), s, FLAGS);
+        m.set(origin.getX() + x, origin.getY() + y, origin.getZ() + z);
+        if (world.getBlockState(m) == s) return;
+        world.setBlockState(m, s, FLAGS);
     }
 
     public BlockState get(int x, int y, int z) {
@@ -47,7 +49,26 @@ public final class Arena {
 
     /** Air out an inclusive box. */
     public void clear(int x1, int y1, int z1, int x2, int y2, int z2) {
-        fill(x1, y1, z1, x2, y2, z2, Blocks.AIR.getDefaultState());
+        // Fast path: only visit 16x16x16 sections that actually contain blocks (fresh void is free).
+        int ax1 = origin.getX() + Math.min(x1, x2), ax2 = origin.getX() + Math.max(x1, x2);
+        int ay1 = origin.getY() + Math.min(y1, y2), ay2 = origin.getY() + Math.max(y1, y2);
+        int az1 = origin.getZ() + Math.min(z1, z2), az2 = origin.getZ() + Math.max(z1, z2);
+        BlockState air = Blocks.AIR.getDefaultState();
+        BlockPos.Mutable p = new BlockPos.Mutable();
+        for (int cx = ax1 >> 4; cx <= ax2 >> 4; cx++)
+            for (int cz = az1 >> 4; cz <= az2 >> 4; cz++) {
+                net.minecraft.world.chunk.WorldChunk chunk = world.getChunk(cx, cz);
+                for (int sy = Math.max(ay1, world.getBottomY()) >> 4; sy <= Math.min(ay2, world.getTopY() - 1) >> 4; sy++) {
+                    int idx = chunk.sectionCoordToIndex(sy);
+                    if (idx < 0 || idx >= chunk.getSectionArray().length || chunk.getSectionArray()[idx].isEmpty()) continue;
+                    for (int x = Math.max(ax1, cx << 4); x <= Math.min(ax2, (cx << 4) + 15); x++)
+                        for (int z = Math.max(az1, cz << 4); z <= Math.min(az2, (cz << 4) + 15); z++)
+                            for (int y = Math.max(ay1, sy << 4); y <= Math.min(ay2, (sy << 4) + 15); y++) {
+                                p.set(x, y, z);
+                                if (!chunk.getBlockState(p).isAir()) world.setBlockState(p, air, FLAGS);
+                            }
+                }
+            }
     }
 
     /** Filled disc of radius r in the XZ plane. */

@@ -120,8 +120,9 @@ public final class Hud {
             String light = state.getString("light");
             if (!light.isEmpty()) {
                 boolean red = light.equals("red");
-                String label = red ? "RED LIGHT" : "GREEN LIGHT";
-                int col = red ? Ui.RED : Ui.GREEN;
+                boolean amber = light.equals("yellow");
+                String label = red ? "RED LIGHT" : amber ? "GET READY" : "GREEN LIGHT";
+                int col = red ? Ui.RED : amber ? 0xFFB020 : Ui.GREEN;
                 float pop = 1f + lightFlash * 0.03f;
                 int lw = (int) ((font.getWidth(label) * 2 + 30) * pop);
                 ctx.getMatrices().push();

@@ -85,6 +85,10 @@ public final class Guns {
         if (victim != null) {
             DamageSource src = shooter instanceof PlayerEntity pl ? world.getDamageSources().playerAttack(pl) : world.getDamageSources().mobAttack(shooter);
             float dmg = guaranteed != null ? 1000f : spec.damage();
+            if (guaranteed == null && victim instanceof PlayerEntity) {
+                if (shooter instanceof com.playgroundmod.entity.GuardEntity) dmg *= 0.35f;      // ~2 per rifle hit
+                else if (shooter instanceof com.playgroundmod.entity.StaffEntity) dmg *= 0.55f; // ~6 per pistol hit
+            }
             if (guaranteed != null && victim instanceof LivingEntity le) le.timeUntilRegen = 0;
             victim.damage(src, dmg);
             if (victim instanceof LivingEntity le) {

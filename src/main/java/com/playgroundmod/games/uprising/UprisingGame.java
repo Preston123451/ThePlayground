@@ -61,11 +61,14 @@ public class UprisingGame extends Game {
             s.dress(p);
             p.getInventory().insertStack(new ItemStack(ModItems.GUARD_RIFLE));
             p.getInventory().insertStack(new ItemStack(ModItems.RIFLE_MAGAZINE, 6));
-            p.getInventory().insertStack(new ItemStack(Items.GOLDEN_APPLE, 3));
+            p.getInventory().insertStack(new ItemStack(Items.GOLDEN_APPLE, 6));
+            p.equipStack(net.minecraft.entity.EquipmentSlot.HEAD, new ItemStack(Items.IRON_HELMET));
+            p.addStatusEffect(new net.minecraft.entity.effect.StatusEffectInstance(net.minecraft.entity.effect.StatusEffects.RESISTANCE, 20 * 60 * 20, 0, false, false, true));
+            p.addStatusEffect(new net.minecraft.entity.effect.StatusEffectInstance(net.minecraft.entity.effect.StatusEffects.REGENERATION, 20 * 60 * 20, 0, false, false, true));
             s.teleport(p, start(), 0, 0);
         }
         // Volunteers: the Sergeant plus the angriest and strongest.
-        int allies = switch (s.season) { case 1 -> 2; case 2 -> 5; default -> 4; };
+        int allies = switch (s.season) { case 1 -> 4; case 2 -> 6; default -> 5; };
         List<Roster.Member> pool = new ArrayList<>(s.roster.members);
         pool.sort(Comparator.comparingDouble((Roster.Member m) -> -(m.name.equals("Sergeant Okafor") ? 10 : m.aggression + m.strength)));
         for (int i = 0; i < Math.min(allies, pool.size()); i++) {
@@ -191,14 +194,14 @@ public class UprisingGame extends Game {
     private void spawnZone(int zone) {
         if (zoneSpawned[zone]) return;
         zoneSpawned[zone] = true;
-        float acc = 0.28f + s.season * 0.03f;
+        float acc = 0.2f + s.season * 0.02f;
         switch (zone) {
-            case 0 -> { for (int i = 0; i < 5; i++) hostileGuard(at(13 + (i % 2) * 4, 1, 42 + i * 5), 180, i % 2, acc); }
+            case 0 -> { for (int i = 0; i < 4; i++) hostileGuard(at(13 + (i % 2) * 4, 1, 42 + i * 5), 180, i % 2, acc); }
             case 1 -> {
-                for (int i = 0; i < 7; i++) hostileGuard(at(4 + i * 5, 1, 88 + (i % 3) * 3), 180, i % 2, acc);
+                for (int i = 0; i < 5; i++) hostileGuard(at(4 + i * 7, 1, 88 + (i % 3) * 3), 180, i % 2, acc);
                 s.say("Loudspeaker", Cast.PA, "Security breach in Block C. All staff, lethal force authorised.", 70);
             }
-            case 2 -> { for (int i = 0; i < 6; i++) hostileGuard(at(32 + (i % 3) * 3, 11, 132 + i * 4), 180, i % 3 == 2 ? 2 : 0, acc + 0.05f); }
+            case 2 -> { for (int i = 0; i < 5; i++) hostileGuard(at(32 + (i % 3) * 3, 11, 132 + i * 4), 180, i % 3 == 2 ? 2 : 0, acc + 0.05f); }
             case 3 -> spawnControlRoom(acc + 0.07f);
             default -> {}
         }
@@ -212,7 +215,7 @@ public class UprisingGame extends Game {
         conductor.setHealth(conductor.getMaxHealth());
         conductor.equipStack(EquipmentSlot.MAINHAND, new ItemStack(ModItems.CONDUCTOR_PISTOL));
         conductor.setEquipmentDropChance(EquipmentSlot.MAINHAND, 0);
-        for (int i = 0; i < 6; i++) hostileGuard(at(16 + i * 7, 11, 175 + (i % 2) * 4), 180, i == 0 ? 2 : i % 2, acc);
+        for (int i = 0; i < 4; i++) hostileGuard(at(16 + i * 9, 11, 175 + (i % 2) * 4), 180, i == 0 ? 2 : i % 2, acc);
         Vec3d d = controlDesk();
         Cutscene c = new Cutscene()
                 .shot(d.add(-14, 4, -22), d.add(-6, 2, -12), d.add(0, 1.5, 0), d.add(0, 1.7, 0), 130).lookAt(conductor, 1.75)
@@ -240,7 +243,7 @@ public class UprisingGame extends Game {
         tickRebels(lead);
         if (conductor != null) tickConductor();
         // Reinforcements trickle in from behind if you dawdle.
-        if (++reinforceT > 900 && !zoneSpawned[3]) {
+        if (++reinforceT > 1400 && !zoneSpawned[3]) {
             reinforceT = 0;
             Vec3d from = rz < 70 ? at(15, 1, 3) : rz < 100 ? at(15, 1, 72) : at(35, 11, 114);
             for (int i = 0; i < 2; i++) hostileGuard(from.add(i, 0, 0), 0, 1, 0.3f);
@@ -259,7 +262,7 @@ public class UprisingGame extends Game {
             LivingEntity best = null;
             double bd = Double.MAX_VALUE;
             for (LivingEntity tgt : targets) {
-                double d = g.squaredDistanceTo(tgt) * (g.canSee(tgt) ? 1 : 3) * (tgt instanceof ServerPlayerEntity ? 0.8 : 1);
+                double d = g.squaredDistanceTo(tgt) * (g.canSee(tgt) ? 1 : 3) * (tgt instanceof ServerPlayerEntity ? 1.4 : 1);
                 if (d < bd) { bd = d; best = tgt; }
             }
             g.huntTarget = best;
@@ -325,7 +328,7 @@ public class UprisingGame extends Game {
             conductorAngry = true;
             s.say("The Conductor", Cast.CONDUCTOR, "Enough. Bring everyone.", 50);
             s.sound(ModSounds.ALARM, 1f, 0.8f);
-            for (int i = 0; i < 3 + s.season; i++) hostileGuard(at(12 + i * 3, 11, 194 - (i % 2)), 180, 0, 0.38f);
+            for (int i = 0; i < 1 + s.season; i++) hostileGuard(at(12 + i * 3, 11, 194 - (i % 2)), 180, 0, 0.38f);
         }
     }
 
