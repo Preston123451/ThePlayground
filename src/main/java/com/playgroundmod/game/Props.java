@@ -53,6 +53,7 @@ public final class Props {
         n.putString("billboard", "center");
         n.putInt("background", argb);
         n.putInt("line_width", 400);
+        n.putString("alignment", "center");
         n.put("transformation", transform(0, 0, 0, scale, scale, scale));
         n.putFloat("view_range", 4f);
         Entity e = EntityType.getEntityFromNbt(n, s.world).orElseThrow();

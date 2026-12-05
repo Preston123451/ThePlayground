@@ -1,6 +1,6 @@
 package com.playgroundmod.games.rope.client;
 
-/** Client hooks for this game (screens, HUD, UI message handlers). Called from PlaygroundClient. */
+/** Jump Rope needs no custom client UI: the rope is display entities and the HUD carries the count. */
 public final class JumpRopeClient {
     public static void init() {}
 }

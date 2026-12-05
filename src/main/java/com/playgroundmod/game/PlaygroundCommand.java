@@ -14,6 +14,7 @@ import net.minecraft.util.Formatting;
  */
 public final class PlaygroundCommand {
     public static void init() {
+        Smoke.init();
         CommandRegistrationCallback.EVENT.register((dispatcher, access, env) -> dispatcher.register(
                 CommandManager.literal("playground")
                         .then(CommandManager.literal("start").executes(ctx -> {
@@ -42,6 +43,10 @@ public final class PlaygroundCommand {
                             ctx.getSource().sendFeedback(() -> Text.literal(ok ? "Joined." : "Couldn't join.").formatted(ok ? Formatting.GREEN : Formatting.RED), false);
                             return ok ? 1 : 0;
                         })))
+                        .then(CommandManager.literal("smoke").requires(src -> src.hasPermissionLevel(4)).executes(ctx -> {
+                            Smoke.start(ctx.getSource().getServer());
+                            return 1;
+                        }))
                         .then(CommandManager.literal("skip").requires(src -> src.hasPermissionLevel(2)).executes(ctx -> {
                             Session s = Sessions.of(ctx.getSource().getPlayerOrThrow());
                             if (s != null) s.advance();

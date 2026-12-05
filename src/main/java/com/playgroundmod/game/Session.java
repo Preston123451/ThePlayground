@@ -251,10 +251,15 @@ public final class Session {
     }
 
     public void eliminate(ContestantEntity c, @Nullable GuardEntity shooter, int delay) {
-        if (c.isDead() || c.memoB == -999) return;
-        c.memoB = -999; // marked
+        if (c.isDead() || c.doomed) return;
+        c.doomed = true;
         c.frozen = true;
-        GuardEntity g = shooter != null ? shooter : nearestGuard(c);
+        GuardEntity g = shooter;
+        if (g == null) {
+            // Prefer a free guard within range, so mass eliminations happen in parallel.
+            g = guards.stream().filter(x -> x.isAlive() && !x.busy() && x.squaredDistanceTo(c) < 60 * 60)
+                    .min(Comparator.comparingDouble(x -> x.squaredDistanceTo(c))).orElse(nearestGuard(c));
+        }
         if (g != null) g.execute(c, delay);
         else c.damage(world.getDamageSources().genericKill(), 1000f);
     }
@@ -277,7 +282,7 @@ public final class Session {
 
     /** Is this contestant already marked for death (eliminate() was called)? */
     public static boolean marked(ContestantEntity c) {
-        return c.memoB == -999 || c.isDead();
+        return c.doomed || c.isDead();
     }
 
     /** The player loses this game. {@code reason} is shown on the elimination screen. */
@@ -346,6 +351,9 @@ public final class Session {
     public void markHud() { hudDirty = true; }
     public void clearHud() { hud = new NbtCompound(); hudDirty = true; }
 
+    /** Force the sky time players see on the island for this step (6000 noon, 13000 dusk, 18000 midnight). */
+    public void skyTime(int time) { hud.putInt("time", time); hudDirty = true; }
+
     // ------------------------------------------------------------------ cutscenes
 
     public void playCutscene(Cutscene c, @Nullable Runnable then) {
@@ -369,6 +377,14 @@ public final class Session {
             while (cutT < c.length()) { cutT++; fireCutEvents(c); }
             endCutscene();
         }
+    }
+
+    /** Smoke test: run the rest of the cutscene's events instantly. */
+    void skipCutsceneForTest() {
+        if (cut == null) return;
+        Cutscene c = cut;
+        while (cutT < c.length()) { cutT++; fireCutEvents(c); }
+        endCutscene();
     }
 
     private void fireCutEvents(Cutscene c) {
@@ -433,6 +449,9 @@ public final class Session {
         Flow.Entry e = Flow.ENTRIES.get(idx);
         step = e.factory().get();
         step.attach(this, Island.origin(e.slot(), row));
+        // Keep the whole set loaded: players get teleported away for cutscenes and contestants don't save to disk.
+        net.minecraft.util.math.BlockPos o = Island.origin(e.slot(), row);
+        forceLoad(Vec3d.of(o).add(-40, 0, -48), Vec3d.of(o).add(200, 0, 200));
         snapshot = saveProgress();
         Sessions.persist(this);
         String keepGame = "";

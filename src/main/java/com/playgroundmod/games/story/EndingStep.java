@@ -28,6 +28,8 @@ public class EndingStep extends Step {
             s.teleport(p, corner, 0, 0);
         }
         s.clearHud();
+        s.hud().putInt("time", 18000);
+        s.markHud();
         long total = s.pot + s.flags.getLong("won_s1");
         Cutscene c = new Cutscene();
         if (rebel) {

@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "playground-gametest",
+  "version": "1.0.0",
+  "name": "The Playground tests",
+  "environment": "*",
+  "entrypoints": {
+    "fabric-gametest": ["com.playgroundmod.test.PlaygroundGameTests"]
+  },
+  "depends": { "playground": "*" }
+}

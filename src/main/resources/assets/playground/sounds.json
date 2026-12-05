@@ -1,0 +1,136 @@
+{
+  "rifle_shot": {
+    "sounds": [
+      {
+        "name": "playground:rifle_shot"
+      }
+    ],
+    "subtitle": "subtitles.playground.rifle_shot"
+  },
+  "pistol_shot": {
+    "sounds": [
+      {
+        "name": "playground:pistol_shot"
+      }
+    ],
+    "subtitle": "subtitles.playground.pistol_shot"
+  },
+  "reload": {
+    "sounds": [
+      {
+        "name": "playground:reload"
+      }
+    ],
+    "subtitle": "subtitles.playground.reload"
+  },
+  "dry_fire": {
+    "sounds": [
+      {
+        "name": "playground:dry_fire"
+      }
+    ],
+    "subtitle": "subtitles.playground.dry_fire"
+  },
+  "pip_song": {
+    "sounds": [
+      {
+        "name": "playground:pip_song",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.playground.pip_song"
+  },
+  "pip_scan": {
+    "sounds": [
+      {
+        "name": "playground:pip_scan"
+      }
+    ],
+    "subtitle": "subtitles.playground.pip_scan"
+  },
+  "bell": {
+    "sounds": [
+      {
+        "name": "playground:bell",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.playground.bell"
+  },
+  "alarm": {
+    "sounds": [
+      {
+        "name": "playground:alarm",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.playground.alarm"
+  },
+  "announce": {
+    "sounds": [
+      {
+        "name": "playground:announce",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.playground.announce"
+  },
+  "music_box": {
+    "sounds": [
+      {
+        "name": "playground:music_box",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.playground.music_box"
+  },
+  "waltz": {
+    "sounds": [
+      {
+        "name": "playground:waltz",
+        "stream": true
+      }
+    ],
+    "subtitle": "subtitles.playground.waltz"
+  },
+  "drum": {
+    "sounds": [
+      {
+        "name": "playground:drum"
+      }
+    ],
+    "subtitle": "subtitles.playground.drum"
+  },
+  "coin_rain": {
+    "sounds": [
+      {
+        "name": "playground:coin_rain"
+      }
+    ],
+    "subtitle": "subtitles.playground.coin_rain"
+  },
+  "heartbeat": {
+    "sounds": [
+      {
+        "name": "playground:heartbeat"
+      }
+    ],
+    "subtitle": "subtitles.playground.heartbeat"
+  },
+  "whoosh": {
+    "sounds": [
+      {
+        "name": "playground:whoosh"
+      }
+    ],
+    "subtitle": "subtitles.playground.whoosh"
+  },
+  "sting": {
+    "sounds": [
+      {
+        "name": "playground:sting"
+      }
+    ],
+    "subtitle": "subtitles.playground.sting"
+  }
+}

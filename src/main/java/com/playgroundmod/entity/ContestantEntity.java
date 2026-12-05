@@ -52,6 +52,8 @@ public class ContestantEntity extends PathAwareEntity {
     public boolean wantJump;
     /** Free-form per-game scratch values. */
     public double memoA, memoB;
+    /** Marked for elimination (a guard is about to shoot). Set by Session.eliminate; games should leave it alone. */
+    public boolean doomed;
     public int timer;
 
     private int attackCooldown;

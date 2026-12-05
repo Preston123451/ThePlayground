@@ -28,6 +28,8 @@ public class GuardEntity extends PathAwareEntity {
     private static final TrackedData<Integer> VARIANT = DataTracker.registerData(GuardEntity.class, TrackedDataHandlerRegistry.INTEGER);
     private static final TrackedData<Boolean> AIMING = DataTracker.registerData(GuardEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
 
+    /** Queued executions: a guard told to shoot several people shoots them one after another. */
+    private final java.util.ArrayDeque<LivingEntity> queue = new java.util.ArrayDeque<>();
     @Nullable private LivingEntity pendingTarget;
     private int fireDelay;
     private int aimTicks;
@@ -67,13 +69,17 @@ public class GuardEntity extends PathAwareEntity {
 
     /** Raise the rifle and shoot {@code target} after a short aim (delay ticks). Kills contestants outright. */
     public void execute(LivingEntity target, int delay) {
+        if (pendingTarget != null && pendingTarget != target) {
+            if (!queue.contains(target)) queue.add(target);
+            return;
+        }
         pendingTarget = target;
         fireDelay = Math.max(1, delay);
         dataTracker.set(AIMING, true);
         aimTicks = fireDelay + 15;
     }
 
-    public boolean busy() { return pendingTarget != null; }
+    public boolean busy() { return pendingTarget != null || !queue.isEmpty(); }
 
     @Override
     public void tick() {
@@ -88,6 +94,15 @@ public class GuardEntity extends PathAwareEntity {
                     Guns.fireAt((ServerWorld) getWorld(), this, pendingTarget, Guns.RIFLE, true);
                 }
                 pendingTarget = null;
+                while (!queue.isEmpty()) {
+                    LivingEntity next = queue.poll();
+                    if (next.isAlive()) {
+                        pendingTarget = next;
+                        fireDelay = 4 + random.nextInt(4);
+                        aimTicks = fireDelay + 15;
+                        break;
+                    }
+                }
             }
         }
         if (aimTicks > 0 && --aimTicks == 0 && !hostile) dataTracker.set(AIMING, false);

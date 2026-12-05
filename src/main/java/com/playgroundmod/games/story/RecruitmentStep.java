@@ -37,6 +37,8 @@ public class RecruitmentStep extends Step {
         gentleman = s.spawnStaff(StaffEntity.GENTLEMAN, plat.add(2.2, 0, 0), 90);
         gentleman.getLookControl().lookAt(plat.add(0, 1.6, 0));
         s.clearHud();
+        s.hud().putInt("time", 18000);
+        s.markHud();
 
         Vec3d city = Vec3d.of(origin).add(80, 1, 80);
         Cutscene c = new Cutscene()

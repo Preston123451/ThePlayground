@@ -48,6 +48,8 @@ public class HomecomingStep extends Step {
         gentleman = s.spawnStaff(StaffEntity.GENTLEMAN, StreetSet.platform(street).add(2.2, 0, 0), 90);
         Props.text(s, curb.add(0, 6, 0), Text.literal("▼ SUBWAY").formatted(Formatting.AQUA, Formatting.BOLD), 3f, 0x60000000);
         s.clearHud();
+        s.hud().putInt("time", 18000);
+        s.markHud();
 
         Cutscene c = new Cutscene()
                 .hold(start.add(0, 2, 0), start.add(1, 2, 0), 70).black()

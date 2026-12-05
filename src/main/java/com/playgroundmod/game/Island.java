@@ -16,8 +16,12 @@ public final class Island {
     public static final int SESSION_SPACING = 2000;
     public static final int BASE_Y = 80;
 
+    /** Smoke tests run on Fabric's game-test server, which has no custom dimensions: they build in its overworld. */
+    static ServerWorld testWorld;
+
     public static ServerWorld world(MinecraftServer server) {
-        return server.getWorld(KEY);
+        ServerWorld w = server.getWorld(KEY);
+        return w != null ? w : testWorld;
     }
 
     public static BlockPos origin(int slot, int sessionRow) {
